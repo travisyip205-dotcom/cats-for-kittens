@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cats for Kittens</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Trebuchet MS",system-ui,sans-serif;color:#4a3b5c;min-height:100vh;
+background:linear-gradient(#bfe9ff 0,#e8f7ff 45%,#c9f0b5 45.1%,#a5e08a 100%);background-attachment:fixed}
+.wrap{max-width:640px;margin:auto;padding:14px}
+h1{text-align:center;font-size:34px;margin:6px 0 2px;color:#ff6b9d;text-shadow:2px 2px 0 #fff,0 4px 8px #0002}
+.sub{text-align:center;margin:0 0 10px;font-size:15px}
+.stats{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.pill{background:#fff;border-radius:20px;padding:6px 12px;font-weight:bold;font-size:15px;box-shadow:0 2px 0 #0002}
+.pill.coin{background:#fff3b0;font-size:18px}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:6px}
+button{font-family:inherit;font-weight:bold;font-size:17px;border:0;border-radius:18px;padding:13px 16px;color:#fff;
+background:#ff7eb3;box-shadow:0 5px 0 #d1527f;cursor:pointer;transition:transform .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #d1527f}
+button.sm{font-size:15px;padding:10px 14px;background:#8e9aaf;box-shadow:0 4px 0 #6b7689}
+button.blue{background:#4dabf7;box-shadow:0 5px 0 #2f7fc1}
+button.gold{background:#f5a623;box-shadow:0 5px 0 #b97a0c}
+button.green{background:#2ed573;box-shadow:0 5px 0 #1e9c52}
+button:disabled{opacity:.45}
+#msg{min-height:30px;text-align:center;font-weight:bold;margin:10px 0;font-size:17px;background:#fffc;border-radius:14px;padding:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.card{position:relative;background:#fff;border-radius:20px;padding:8px 6px 10px;text-align:center;box-shadow:0 4px 0 #0002;
+cursor:pointer;animation:pop .4s ease-out;border:4px solid transparent;user-select:none}
+.card.sel{border-color:#ffd32a;background:#fffbe6}
+.card.kit{background:#fff0f6}
+@keyframes pop{0%{transform:scale(.2) rotate(-10deg);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+.cat{height:96px;display:flex;align-items:flex-end;justify-content:center}
+.cat svg{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.card.pet svg{animation:wig .5s}
+@keyframes wig{25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(12deg) scale(1.1)}}
+.nm{font-weight:bold;font-size:17px}
+.tag{font-size:13px;color:#7a6a8a}
+.meter{height:8px;background:#eee;border-radius:5px;margin-top:5px;overflow:hidden}
+.meter i{display:block;height:100%}
+.g i{background:#2ed573}.l i{background:#ff6b6b}
+.fl{position:absolute;left:50%;top:30px;font-size:24px;pointer-events:none;animation:up 1s forwards;z-index:3}
+@keyframes up{to{transform:translate(var(--x),-70px);opacity:0}}
+.hint{text-align:center;font-size:14px;margin-top:14px;background:#fffc;border-radius:12px;padding:8px}
+#modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:10}
+.box{background:#fff;border-radius:22px;width:94%;max-width:480px;max-height:92vh;overflow:auto;padding:16px;text-align:center}
+.box h2{margin:0 0 8px;color:#ff6b9d}
+.arena{position:relative;height:280px;background:linear-gradient(#9be0ff,#5ec0f0);border-radius:16px;overflow:hidden;margin:10px 0;touch-action:manipulation}
+.fish{position:absolute;font-size:40px;cursor:pointer;animation:pop .2s;user-select:none}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.mc{height:70px;border-radius:14px;font-size:34px;display:flex;align-items:center;justify-content:center;background:#c9b6ff;color:transparent;cursor:pointer;user-select:none}
+.mc.up{background:#fff0f6;color:#000;border:3px solid #ff7eb3}
+.mc.done{background:#d4f8dd;color:#000;border:3px solid #2ed573}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.item{background:#f6f1ff;border-radius:14px;padding:8px}
+.item .ic{font-size:30px}
+.item button{font-size:14px;padding:8px 10px;margin-top:4px}
+h3.sec{margin:12px 0 6px;text-align:left}
+</style></head><body><div class="wrap">
+<h1>🐾 Cats for Kittens 🐾</h1>
+<p class="sub">Pet cats, trade for kittens, earn coins and dress them up!</p>
+<div class="stats">
+<div class="pill coin">🪙 <span id="coins">0</span></div>
+<div class="pill">🐱 Cats: <span id="count">0</span></div>
+<div class="pill">🔄 Trades: <span id="trades">0</span></div>
+<div class="pill">🍼 Born: <span id="born">0</span></div>
+</div>
+<div class="btns">
+<button id="trade">🔄 Trade a cat for a kitten</button>
+<button class="gold" id="shop">🛍️ Skin shop</button>
+</div>
+<div class="btns">
+<button class="blue" id="g1">🐟 Catch the Fish</button>
+<button class="green" id="g2">🃏 Memory Match</button>
+<button class="sm" id="snd">🔊</button>
+<button class="sm" id="mus">🔇🎵</button>
+<button class="sm" id="reset">Start over</button>
+</div>
+<div id="msg">Welcome! Say hi to your cats 👋</div>
+<div class="grid" id="grid"></div>
+<div class="hint">Kittens grow up in 30 seconds. Every cat lives 90 seconds, then leaves 2 new kittens. Tap a cat to pet it and pick it (yellow outline). Petting earns 🪙, and so do mini games! Skins you buy are yours forever.</div>
+</div>
+<div id="modal"><div class="box" id="box"></div></div>
+<script>
+const GROW=30000,LIFE=90000,MAX=30,KEY="cats-for-kittens-v4";
+const NAMES=["Mochi","Luna","Milo","Bean","Nala","Pip","Oreo","Tofu","Ziggy","Pepper","Biscuit","Maple","Cookie","Peanut","Waffles","Sprout","Noodle","Mittens","Pudding","Clover","Button","Sushi","Toast","Pickle"];
+const COLS=[["#ffb86b","#ffe0b8"],["#9aa5b1","#e3e8ee"],["#4a4a5a","#8a8a9a"],["#f5f0e6","#ffffff"],["#d98c5f","#f6d3b8"],["#c3a6ff","#efe6ff"],["#7ed6a5","#d9f7e6"]];
+const SKINS=[
+{id:"bow",slot:"acc",name:"Pink Bow",ic:"🎀",price:10,svg:'<path d="M66 16 l12 -7 v15z M66 16 l-12 -7 v15z" fill="#ff4d94"/><circle cx="66" cy="16" r="3.5" fill="#d6246e"/>'},
+{id:"party",slot:"acc",name:"Party Hat",ic:"🥳",price:15,svg:'<polygon points="50,-10 36,24 64,24" fill="#7d5fff"/><circle cx="50" cy="-10" r="5" fill="#ffd32a"/><path d="M42 12 h16 M45 3 h10" stroke="#fff" stroke-width="2"/>'},
+{id:"shades",slot:"acc",name:"Cool Shades",ic:"😎",price:20,svg:'<rect x="29" y="37" width="19" height="12" rx="5" fill="#1e1e2a"/><rect x="52" y="37" width="19" height="12" rx="5" fill="#1e1e2a"/><path d="M48 41 h4" stroke="#1e1e2a" stroke-width="2"/>'},
+{id:"scarf",slot:"acc",name:"Red Scarf",ic:"🧣",price:20,svg:'<path d="M28 66 q22 14 44 0 l-3 10 q-19 9 -38 0z" fill="#ff4757"/><rect x="60" y="72" width="9" height="16" rx="3" fill="#e0303f"/>'},
+{id:"wizard",slot:"acc",name:"Wizard Hat",ic:"🧙",price:30,svg:'<polygon points="50,-14 33,26 67,26" fill="#3b3b98"/><ellipse cx="50" cy="26" rx="26" ry="5" fill="#3b3b98"/><circle cx="46" cy="8" r="2.5" fill="#ffd32a"/><circle cx="55" cy="16" r="2" fill="#ffd32a"/>'},
+{id:"crown",slot:"acc",name:"Royal Crown",ic:"👑",price:40,svg:'<path d="M33 26 l3 -20 l14 12 l14 -12 l3 20z" fill="#ffd32a" stroke="#e1a800" stroke-width="2"/><circle cx="36" cy="6" r="3" fill="#ff4757"/><circle cx="64" cy="6" r="3" fill="#2ed573"/><circle cx="50" cy="16" r="3" fill="#4dabf7"/>'},
+{id:"gold",slot:"fur",name:"Golden Fur",ic:"🌟",price:50},
+{id:"rainbow",slot:"fur",name:"Rainbow Fur",ic:"🌈",price:75},
+{id:"galaxy",slot:"fur",name:"Galaxy Fur",ic:"🌌",price:100}];
+const sk=id=>SKINS.find(s=>s.id===id);
+let st=null,els={},sel=null,sound=true,ac=null,onClose=null;
+st=load();
+function mk(born,n){return{id:Math.random().toString(36).slice(2),n:n||nextName(),born:born,c:Math.floor(Math.random()*COLS.length),grown:false,fur:null,acc:null,pt:0}}
+function nextName(){return NAMES[st.used++%NAMES.length]+(st.used>NAMES.length?" "+Math.ceil(st.used/NAMES.length):"")}
+function fresh(){st={cats:[],used:0,trades:0,born:1,coins:0,owned:[]};const t=Date.now()-GROW;
+ ["Mochi","Luna","Milo"].forEach((n,i)=>{const c=mk(t,n);c.c=i;c.grown=true;st.cats.push(c)});
+ const k=mk(Date.now(),"Pip");k.c=3;st.cats.push(k);st.used=4;return st}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cats&&s.owned)return s}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const age=c=>Date.now()-c.born;
+function say(t){document.getElementById("msg").textContent=t}
+function addCoins(n){if(n>0)coinSfx();st.coins+=n;save();document.getElementById("coins").textContent=st.coins}
+function ctx(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}catch(e){return null}}
+function tone(f,d,type,vol,when,f2){const a=ctx();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();
+ o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d*.8);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function beep(f,d,type){if(!sound)return;tone(f,d,type||"sine",.12,0,f*1.5)}
+function meow(kit){if(!sound)return;const a=ctx();if(!a)return;const t=a.currentTime,base=kit?700:420,d=kit?.35:.55;
+ const o=a.createOscillator(),fl=a.createBiquadFilter(),g=a.createGain();o.type="sawtooth";
+ o.frequency.setValueAtTime(base*.8,t);o.frequency.linearRampToValueAtTime(base*1.5,t+d*.35);o.frequency.linearRampToValueAtTime(base*.9,t+d);
+ fl.type="bandpass";fl.frequency.setValueAtTime(900,t);fl.frequency.linearRampToValueAtTime(1800,t+d*.4);fl.Q.value=3;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(fl);fl.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function jingle(notes,type){if(!sound)return;notes.forEach((f,i)=>tone(f,.18,type||"triangle",.13,i*.1))}
+function coinSfx(){jingle([988,1319],"square")}
+function fanfare(){jingle([523,659,784,1047])}
+const MEL=[523,0,659,0,784,659,0,587,523,0,587,659,523,0,0,0, 659,0,784,0,880,784,0,659,587,0,659,587,523,0,0,0];
+const BASS=[131,131,196,196,175,175,196,196];
+let step=0,mtimer=null,music=false;
+function musicTick(){if(!music||!ac)return;const a=ac;
+ const m=MEL[step%MEL.length];if(m)tone(m,.3,"triangle",.045);
+ if(step%4===0)tone(BASS[(step/4|0)%BASS.length],.5,"sine",.07);
+ if(step%2===1)tone(2400,.03,"square",.008);
+ step++}
+function setMusic(on){music=on;const b=document.getElementById("mus");b.textContent=on?"🎵":"🔇🎵";
+ clearInterval(mtimer);if(on){ctx();mtimer=setInterval(musicTick,230)}
+ try{localStorage.setItem(KEY+"-m",on?"1":"0")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(music||sound)ac.resume()});
+function svg(c,kit){
+ const [b,l]=COLS[c.c],s=kit?68:88,F=c.fur?`url(#f_${c.fur})`:b,A=c.acc?sk(c.acc).svg:"";
+ return `<svg width="${s}" height="${s}" viewBox="0 -14 100 114"><defs>
+ <linearGradient id="f_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#f5a623"/></linearGradient>
+ <linearGradient id="f_rainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".25" stop-color="#ffd32a"/><stop offset=".5" stop-color="#2ed573"/><stop offset=".75" stop-color="#4dabf7"/><stop offset="1" stop-color="#a55eea"/></linearGradient>
+ <linearGradient id="f_galaxy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset=".6" stop-color="#6c3fc5"/><stop offset="1" stop-color="#e056fd"/></linearGradient></defs>
+ <ellipse cx="50" cy="${kit?78:74}" rx="${kit?22:30}" ry="${kit?16:22}" fill="${F}"/>
+ <path d="M${kit?72:82} 76 q18 -4 10 -30" stroke="${c.fur?'#8a6bd1':b}" stroke-width="9" fill="none" stroke-linecap="round"/>
+ <polygon points="22,${kit?34:36} 26,10 46,26" fill="${F}"/><polygon points="78,${kit?34:36} 74,10 54,26" fill="${F}"/>
+ <polygon points="28,24 29,17 38,25" fill="#ffb3c7"/><polygon points="72,24 71,17 62,25" fill="#ffb3c7"/>
+ <ellipse cx="50" cy="${kit?44:46}" rx="${kit?31:29}" ry="${kit?27:25}" fill="${F}"/>
+ <ellipse cx="50" cy="${kit?54:55}" rx="14" ry="10" fill="${c.fur==='galaxy'?'#cbb8ff':l}"/>
+ <circle cx="38" cy="${kit?42:44}" r="${kit?6.5:5}" fill="#2d2540"/><circle cx="62" cy="${kit?42:44}" r="${kit?6.5:5}" fill="#2d2540"/>
+ <circle cx="40" cy="${kit?40:42}" r="2" fill="#fff"/><circle cx="64" cy="${kit?40:42}" r="2" fill="#fff"/>
+ ${c.fur==='galaxy'?'<circle cx="30" cy="30" r="1.6" fill="#fff"/><circle cx="72" cy="62" r="1.6" fill="#fff"/><circle cx="62" cy="30" r="1.2" fill="#fff"/><circle cx="36" cy="82" r="1.4" fill="#fff"/>':''}
+ <path d="M46 52 h8 l-4 4z" fill="#ff7eb3"/>
+ <path d="M50 56 q-4 6 -9 3 M50 56 q4 6 9 3" stroke="#2d2540" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+ <path d="M30 52 h-14 M30 56 l-13 4 M70 52 h14 M70 56 l13 4" stroke="#2d2540" stroke-width="1.2" opacity=".5"/>
+ ${kit?'<ellipse cx="28" cy="52" rx="5" ry="3" fill="#ff9ec0" opacity=".6"/><ellipse cx="72" cy="52" rx="5" ry="3" fill="#ff9ec0" opacity=".6"/>':''}${A}</svg>`}
+function lifecycle(){
+ let died=0,ch=true;
+ while(ch){ch=false;const i=st.cats.findIndex(c=>age(c)>=LIFE);
+  if(i>=0){const d=st.cats.splice(i,1)[0],t=d.born+LIFE;if(sel===d.id)sel=null;
+   let k=0;for(;k<2&&st.cats.length<MAX;k++){st.cats.push(mk(t));st.born++}
+   died++;ch=true;
+   say("👋 "+d.n+" waved goodbye and left "+(k===2?"2 new kittens!":k?"a kitten!":"a happy memory!"));tone(392,.25,"sine",.1);tone(294,.4,"sine",.1,.2)}}
+ if(died)save();
+}
+function fx(el,emoji,n){if(!el)return;for(let i=0;i<n;i++){const f=document.createElement("span");f.className="fl";f.textContent=emoji;
+ f.style.setProperty("--x",(Math.random()*80-40)+"px");f.style.marginLeft=(Math.random()*40-20)+"px";el.appendChild(f);setTimeout(()=>f.remove(),1000)}}
+function draw(){
+ lifecycle();
+ const ids=new Set(st.cats.map(c=>c.id));
+ for(const id in els)if(!ids.has(id)){els[id].remove();delete els[id]}
+ const grid=document.getElementById("grid");
+ st.cats.forEach(c=>{
+  const a=age(c),kit=a<GROW;let el=els[c.id];
+  if(!el){el=document.createElement("div");el.className="card";el.dataset.k="";
+   el.innerHTML=`<div class="cat"></div><div class="nm">${c.n}</div><div class="tag"></div>
+   <div class="meter g"><i></i></div><div class="meter l"><i></i></div>`;
+   el.onclick=()=>pet(c.id);grid.appendChild(el);els[c.id]=el}
+  const k=(kit?"1":"0")+"|"+(c.fur||"")+"|"+(c.acc||"");
+  if(el.dataset.k!==k){const wasKit=el.dataset.k.startsWith("1");el.dataset.k=k;el.querySelector(".cat").innerHTML=svg(c,kit);el.classList.toggle("kit",kit);
+   if(!kit&&!c.grown){c.grown=true;addCoins(5);if(a-GROW<3000){say("🎉 "+c.n+" grew up! +5 🪙");fx(el,"✨",5);fanfare()}}}
+  el.classList.toggle("sel",sel===c.id);
+  el.querySelector(".tag").textContent=(kit?"Baby kitten 🍼":"Big cat")+" · "+Math.max(0,Math.ceil((LIFE-a)/1000))+"s left";
+  el.querySelector(".g i").style.width=(kit?a/GROW*100:100)+"%";
+  el.querySelector(".l i").style.width=Math.max(0,100-a/LIFE*100)+"%";
+ });
+ document.getElementById("count").textContent=st.cats.length;
+ document.getElementById("trades").textContent=st.trades;
+ document.getElementById("born").textContent=st.born;
+ document.getElementById("coins").textContent=st.coins;
+}
+function pet(id){const c=st.cats.find(x=>x.id===id);if(!c)return;sel=id;
+ const el=els[id];el.classList.remove("pet");void el.offsetWidth;el.classList.add("pet");fx(el,"💖",3);
+ meow(age(c)<GROW);
+ if(Date.now()-(c.pt||0)>4000){c.pt=Date.now();addCoins(1);fx(el,"🪙",1);say(c.n+" purrs happily 😻 +1 🪙")}else say(c.n+" purrs happily 😻");
+ draw()}
+document.getElementById("trade").onclick=()=>{
+ let c=st.cats.find(x=>x.id===sel&&age(x)>=GROW)||st.cats.find(x=>age(x)>=GROW);
+ if(!c){say("Wait for a kitten to grow up first! 🍼");return}
+ st.cats.splice(st.cats.indexOf(c),1);if(sel===c.id)sel=null;
+ const k=mk(Date.now());st.cats.push(k);st.trades++;st.born++;
+ say("🔄 Traded "+c.n+" for a baby kitten named "+k.n+"!");jingle([523,784],"square");save();draw();
+ setTimeout(()=>fx(els[k.id],"🍼",3),50)};
+document.getElementById("snd").onclick=e=>{sound=!sound;e.target.textContent=sound?"🔊":"🔇";if(sound)meow(false)};
+document.getElementById("mus").onclick=()=>setMusic(!music);
+document.addEventListener("pointerdown",function f(){let m="0";try{m=localStorage.getItem(KEY+"-m")}catch(e){}if(m!=="0"&&!music)setMusic(true);document.removeEventListener("pointerdown",f)},{once:true});
+document.getElementById("reset").onclick=()=>{if(confirm("Start over? You will lose your coins and skins!")){fresh();sel=null;
+ for(const id in els){els[id].remove();delete els[id]}save();say("New game! 🐱");draw()}};
+function openModal(h,cb){document.getElementById("box").innerHTML=h;document.getElementById("modal").style.display="flex";onClose=cb||null}
+function closeModal(){document.getElementById("modal").style.display="none";if(onClose){onClose();onClose=null}draw()}
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+function shop(){
+ const c=st.cats.find(x=>x.id===sel);
+ let h=`<h2>🛍️ Skin Shop</h2><div class="pill coin" style="display:inline-block">🪙 ${st.coins}</div>
+ <p>${c?"Dressing: <b>"+c.n+"</b>":"👆 Close this, tap a cat to pick it, then come back!"}</p>`;
+ [["acc","Hats & Accessories"],["fur","Fur Styles"]].forEach(([slot,t])=>{
+  h+=`<h3 class="sec">${t}</h3><div class="shop">`;
+  SKINS.filter(s=>s.slot===slot).forEach(s=>{
+   const own=st.owned.includes(s.id),on=c&&c[slot]===s.id;
+   h+=`<div class="item"><div class="ic">${s.ic}</div><b>${s.name}</b><br>`+
+   (own?(on?`<button class="sm" onclick="wear('${slot}',null)">Take off</button>`:`<button class="green" ${c?"":"disabled"} onclick="wear('${slot}','${s.id}')">Wear</button>`)
+       :`<button class="gold" ${st.coins>=s.price?"":"disabled"} onclick="buy('${s.id}')">Buy 🪙${s.price}</button>`)+`</div>`});
+  h+=`</div>`});
+ h+=`<p><button onclick="closeModal()">Close</button></p>`;
+ openModal(h);
+}
+function buy(id){const s=sk(id);if(st.coins<s.price)return;st.coins-=s.price;st.owned.push(id);save();beep(700,.3,"triangle");
+ const c=st.cats.find(x=>x.id===sel);if(c)c[s.slot]=id;say("🛍️ You got "+s.name+"!");shop()}
+function wear(slot,id){const c=st.cats.find(x=>x.id===sel);if(!c)return;c[slot]=id;save();beep(600,.2,"triangle");shop()}
+document.getElementById("shop").onclick=shop;
+function result(coins,title){addCoins(coins);fanfare();return `<h2>${title}</h2><p style="font-size:22px">You won <b>${coins} 🪙</b>!</p>`}
+function fishGame(){
+ let score=0,t=20,sp,tm;
+ openModal(`<h2>🐟 Catch the Fish!</h2><div>⏱️ <b id="ft">20</b> &nbsp; 🐟 <b id="fs">0</b></div>
+ <div class="arena" id="arena"></div><p>Tap the fish! 🐠 gold fish are worth 3.</p><button class="sm" onclick="closeModal()">Quit</button>`,()=>{clearInterval(sp);clearInterval(tm)});
+ const ar=document.getElementById("arena");
+ sp=setInterval(()=>{const gold=Math.random()<.15,f=document.createElement("div");f.className="fish";f.textContent=gold?"🐠":"🐟";
+  f.style.left=Math.random()*80+"%";f.style.top=Math.random()*80+"%";
+  f.onpointerdown=()=>{score+=gold?3:1;document.getElementById("fs").textContent=score;beep(gold?900:700,.1,"triangle");f.remove()};
+  ar.appendChild(f);setTimeout(()=>f.remove(),1300)},550);
+ tm=setInterval(()=>{t--;document.getElementById("ft").textContent=t;if(t<=0){clearInterval(sp);clearInterval(tm);onClose=null;
+  openModal(result(score,"⏰ Time's up!")+`<button class="blue" onclick="fishGame()">Play again</button> <button class="sm" onclick="closeModal()">Close</button>`)}},1000);
+}
+function memGame(){
+ const icons=["🐟","🧶","🥛","🐭","🐾","🍼"];let deck=[...icons,...icons].sort(()=>Math.random()-.5),up=[],moves=0,done=0,lock=false;
+ openModal(`<h2>🃏 Memory Match</h2><div>Moves: <b id="mv">0</b></div><div class="mem" id="mem"></div><button class="sm" onclick="closeModal()">Quit</button>`);
+ const m=document.getElementById("mem");
+ deck.forEach((ic,i)=>{const d=document.createElement("div");d.className="mc";d.textContent=ic;d.onclick=()=>{
+  if(lock||d.classList.contains("up")||d.classList.contains("done"))return;d.classList.add("up");beep(500,.1,"triangle");up.push(d);
+  if(up.length===2){moves++;document.getElementById("mv").textContent=moves;
+   if(up[0].textContent===up[1].textContent){up.forEach(x=>{x.classList.remove("up");x.classList.add("done")});up=[];done++;beep(800,.2,"triangle");
+    if(done===6)setTimeout(()=>openModal(result(Math.max(3,18-moves),"🎉 You matched them all!")+`<button class="green" onclick="memGame()">Play again</button> <button class="sm" onclick="closeModal()">Close</button>`),500)}
+   else{lock=true;setTimeout(()=>{up.forEach(x=>x.classList.remove("up"));up=[];lock=false},700)}}};m.appendChild(d)});
+}
+document.getElementById("g1").onclick=fishGame;
+document.getElementById("g2").onclick=memGame;
+setInterval(draw,500);draw();
+</script></body></html>
